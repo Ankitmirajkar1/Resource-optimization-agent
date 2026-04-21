@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Resource Optimization Agent (main service)
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: resource-optimizer-agent
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    networks:
+      - optimizer-network
+    # For development with interactive shell
+    stdin_open: true
+    tty: true
+
+  # PostgreSQL Database (optional, for production scaling)
+  postgres:
+    image: postgres:15-alpine
+    container_name: resource-optimizer-db
+    environment:
+      - POSTGRES_USER=optimizer
+      - POSTGRES_PASSWORD=optimizer_password
+      - POSTGRES_DB=resource_optimizer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - optimizer-network
+    # Uncomment to expose PostgreSQL port
+    # ports:
+    #   - "5432:5432"
+
+networks:
+  optimizer-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

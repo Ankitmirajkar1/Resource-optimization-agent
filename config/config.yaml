@@ -1,0 +1,209 @@
+# Resource Optimization Agent Configuration
+# This file contains default settings. Many values are overridden at runtime via CLI prompts.
+
+# ============================================================================
+# SCAN SETTINGS
+# ============================================================================
+scan:
+  # Scan interval in hours (can be overridden by user)
+  interval_hours: 6
+  
+  # Default window for metric collection (7, 15, or 30 days)
+  # User will be prompted to choose at scan time
+  window_days: 7
+  
+  # Enable scheduled scanning
+  enabled: true
+
+# ============================================================================
+# AZURE SETTINGS
+# ============================================================================
+azure:
+  # Leave blank - user will authenticate via Entra ID at runtime
+  # subscription_id: "your-subscription-id"
+  # tenant_id: "your-tenant-id"
+  
+  # Resource types to scan
+  resource_types:
+    - "Microsoft.Compute/virtualMachines"
+    - "Microsoft.ContainerService/managedClusters"
+    - "Microsoft.Storage/storageAccounts"
+  
+  # Default: scan all RGs, user can override
+  resource_groups: []  # Empty = all RGs
+
+# ============================================================================
+# DETECTION SETTINGS
+# ============================================================================
+thresholds:
+  # Use ML-based dynamic thresholds (recommended)
+  use_ml_threshold: true
+  
+  # Fallback hardcoded thresholds if ML unavailable
+  fallback:
+    cpu_over_provisioned: 30  # Over-prov if avg CPU < 30%
+    cpu_under_provisioned: 80  # Under-prov if avg CPU > 80%
+    memory_threshold: 40
+
+# ============================================================================
+# SEASONALITY & PATTERN DETECTION
+# ============================================================================
+seasonality:
+  # Enable seasonality analysis (Prophet model)
+  enabled: true
+  
+  # Business hours for pattern detection
+  business_hours_start: "08:00"
+  business_hours_end: "18:00"
+  
+  # Weekends (ISO weekday: 1=Mon, 7=Sun)
+  weekend_days: [6, 7]  # Saturday, Sunday
+
+# ============================================================================
+# ANOMALY DETECTION
+# ============================================================================
+anomaly_detection:
+  # Use Isolation Forest for anomaly detection
+  enabled: true
+  
+  # Contamination rate (% of data expected to be anomalies)
+  contamination: 0.1  # 10%
+  
+  # Anomaly threshold for flagging unusual patterns
+  threshold_score: -0.5
+
+# ============================================================================
+# USER PREFERENCES (CAN BE OVERRIDDEN AT RUNTIME)
+# ============================================================================
+preferences:
+  # Priority: 'cost', 'performance', 'balanced'
+  # User will choose per recommendation during approval workflow
+  default_priority: "balanced"
+  
+  # Performance risk tolerance: 'low', 'medium', 'high'
+  performance_risk_tolerance: "medium"
+  
+  # Only recommend if monthly savings > this value ($)
+  cost_savings_threshold: 20
+  
+  # Auto-scale recommendation threshold
+  auto_scale_threshold: 5  # Recommend if scaling events > 5/week
+
+# ============================================================================
+# COST CALCULATION
+# ============================================================================
+cost:
+  # Use Azure Pricing API for real-time pricing
+  use_pricing_api: true
+  
+  # Pricing API cache (hours)
+  pricing_cache_hours: 24
+  
+  # Azure region for pricing (default: US East)
+  region: "eastus"
+  
+  # Currency
+  currency: "USD"
+  
+  # Offer ID for pricing (default: MS-AZR-0003P)
+  offer_id: "MS-AZR-0003P"
+
+# ============================================================================
+# DATA STORAGE
+# ============================================================================
+storage:
+  # Type: 'sqlite' (Phase 1) or 'postgresql' (Phase 2+)
+  type: "sqlite"
+  
+  # SQLite settings
+  sqlite:
+    path: "./data/metrics.db"
+    # Connection string built dynamically
+  
+  # PostgreSQL settings (for future use)
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "resource_optimizer"
+    user: "postgres"
+    password: ""  # Use environment variable
+  
+  # Data retention policy
+  retention_days: 90
+  
+  # Auto-cleanup old data
+  auto_cleanup: true
+
+# ============================================================================
+# LOGGING
+# ============================================================================
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  
+  # Log file path
+  file: "./logs/agent.log"
+  
+  # Max log file size (MB)
+  max_file_size_mb: 100
+  
+  # Number of backup log files to keep
+  backup_count: 5
+  
+  # Include timestamp in logs
+  include_timestamp: true
+  
+  # Include microseconds
+  include_microseconds: false
+
+# ============================================================================
+# NOTIFICATIONS
+# ============================================================================
+notifications:
+  # Console output enabled
+  console_output: true
+  
+  # Console formatting
+  console:
+    # Color output (auto, on, off)
+    color: "auto"
+    # Verbosity level (normal, verbose, quiet)
+    verbosity: "normal"
+  
+  # Warnings for terminal
+  warnings:
+    enabled: true
+    # Flash/highlight warnings
+    highlight: true
+
+# ============================================================================
+# PERFORMANCE SETTINGS
+# ============================================================================
+performance:
+  # Max concurrent API calls to Azure
+  max_concurrent_calls: 5
+  
+  # Request timeout (seconds)
+  request_timeout: 30
+  
+  # Retry attempts for failed requests
+  max_retries: 3
+  
+  # Retry delay (seconds)
+  retry_delay: 5
+
+# ============================================================================
+# DEVELOPMENT/DEBUG
+# ============================================================================
+debug:
+  # Enable debug mode
+  enabled: false
+  
+  # Save raw API responses
+  save_api_responses: false
+  
+  # Mock mode (use test data instead of Azure)
+  mock_mode: false
+  
+  # Mock data file
+  mock_data_file: "./tests/mock_data.json"
